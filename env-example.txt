@@ -1,0 +1,14 @@
+# MTA API Configuration
+# Rename this file to .env and add your API keys
+
+# MTA API Key (optional for subway/rail, but recommended)
+# Get it from: https://api.mta.info
+MTA_API_KEY=your_mta_api_key_here
+
+# MTA Bus Time API Key (required for bus tracking)
+# Get it from: https://bustime.mta.info/wiki/Developers/Index
+BUS_TIME_API_KEY=your_bus_time_api_key_here
+
+# Server Configuration
+PORT=3000
+

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYC MTA Real-Time Transit Tracker</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🚇 NYC MTA Live Transit Tracker</h1>
+            <div class="controls">
+                <div class="controls-group">
+                    <button class="btn btn-enhanced" id="toggleSubway" aria-pressed="true" aria-label="Disable subway tracking">
+                        <span class="icon">🚇</span>
+                        <span class="btn-text">Subway</span>
+                        <span class="btn-badge" id="subwayCount">0</span>
+                    </button>
+                    <button class="btn btn-enhanced" id="toggleBus" aria-pressed="false" aria-label="Enable bus tracking">
+                        <span class="icon">🚌</span>
+                        <span class="btn-text">Bus</span>
+                        <span class="btn-badge" id="busCountBtn">0</span>
+                    </button>
+                    <button class="btn btn-enhanced" id="toggleLIRR" aria-pressed="false" aria-label="Enable LIRR tracking">
+                        <span class="icon">🚆</span>
+                        <span class="btn-text">LIRR</span>
+                        <span class="btn-badge" id="lirrCount">0</span>
+                    </button>
+                </div>
+                <div class="status-indicator">
+                    <span class="pulse"></span>
+                    <span id="statusText">Connecting...</span>
+                </div>
+                <button class="btn btn-secondary" id="settingsBtn" aria-label="Settings">
+                    <span class="icon">⚙️</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Map -->
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="legend">
+                    <h3>Transit Lines</h3>
+                    <div class="legend-items" id="legendItems"></div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Live Departures</h2>
+                    <button class="refresh-btn" id="refreshBtn">
+                        <span class="refresh-icon">↻</span>
+                    </button>
+                </div>
+                
+                <div class="station-selector">
+                    <input type="text" id="stationSearch" placeholder="Search for a station...">
+                    <div class="popular-stations">
+                        <h4>Popular Stations</h4>
+                        <div id="popularStations"></div>
+                    </div>
+                </div>
+
+                <div class="departures-container" id="departuresContainer">
+                    <div class="empty-state">
+                        <div class="empty-icon">📍</div>
+                        <p>Click a station on the map or search above to see live departures</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Stats Footer -->
+        <div class="stats-bar">
+            <div class="stat">
+                <span class="stat-label">Active Trains</span>
+                <span class="stat-value" id="trainCount">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Active Buses</span>
+                <span class="stat-value" id="busCount">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Last Updated</span>
+                <span class="stat-value" id="lastUpdate">--:--</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Data Source</span>
+                <span class="stat-value">MTA GTFS-RT</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/protobufjs@7.2.5/dist/protobuf.min.js"></script>
+    <script src="config.js"></script>
+    <script src="gtfs-realtime.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+

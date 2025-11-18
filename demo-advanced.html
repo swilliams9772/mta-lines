@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYC MTA Tracker - Advanced Features Demo</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .demo-controls {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            min-width: 280px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .demo-controls h3 {
+            margin-top: 0;
+            color: #0039A6;
+            border-bottom: 2px solid #0039A6;
+            padding-bottom: 10px;
+        }
+        
+        .demo-btn {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            background: #0039A6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .demo-btn:hover {
+            background: #0051d5;
+            transform: translateY(-2px);
+        }
+        
+        .demo-btn.danger {
+            background: #EE352E;
+        }
+        
+        .demo-btn.danger:hover {
+            background: #ff4539;
+        }
+        
+        .feature-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+        
+        .feature-section h4 {
+            margin-top: 0;
+            color: #FCCC0A;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🚇 NYC MTA Tracker - Advanced Features Demo</h1>
+            <div class="controls">
+                <button class="btn active" onclick="window.location.href='index.html'">
+                    ← Back to Main
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Map -->
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+
+            <!-- Demo Controls -->
+            <div class="demo-controls">
+                <h3>🎨 Advanced Features</h3>
+                
+                <div class="feature-section">
+                    <h4>📍 Route Visualization</h4>
+                    <button class="demo-btn" onclick="advFeatures.drawRoutePaths()">
+                        Show Route Paths
+                    </button>
+                    <button class="demo-btn danger" onclick="advFeatures.cleanup()">
+                        Clear Route Paths
+                    </button>
+                </div>
+                
+                <div class="feature-section">
+                    <h4>🔥 Station Activity Heatmap</h4>
+                    <button class="demo-btn" onclick="showHeatmap()">
+                        Show Heatmap
+                    </button>
+                    <button class="demo-btn" onclick="showActivityRanking()">
+                        Activity Ranking
+                    </button>
+                </div>
+                
+                <div class="feature-section">
+                    <h4>⚠️ Delays & Alerts</h4>
+                    <button class="demo-btn" onclick="advFeatures.trackDelays()">
+                        Show Delay Markers
+                    </button>
+                    <button class="demo-btn" onclick="showSystemStatus()">
+                        System Status
+                    </button>
+                </div>
+                
+                <div class="feature-section">
+                    <h4>📊 Analytics</h4>
+                    <button class="demo-btn" onclick="advFeatures.createAnalyticsDashboard()">
+                        Show Analytics Dashboard
+                    </button>
+                    <button class="demo-btn" onclick="compareSelectedRoutes()">
+                        Compare Routes
+                    </button>
+                </div>
+                
+                <div class="feature-section">
+                    <h4>🎯 Location & Navigation</h4>
+                    <button class="demo-btn" onclick="advFeatures.addLocationControl()">
+                        Add "Find Me" Button
+                    </button>
+                    <button class="demo-btn" onclick="findNearestStation()">
+                        Find Nearest Station
+                    </button>
+                </div>
+                
+                <div class="feature-section">
+                    <h4>🎬 Animations</h4>
+                    <button class="demo-btn" onclick="demoTrainAnimation()">
+                        Animate Train Movement
+                    </button>
+                    <button class="demo-btn" onclick="timelapseDemo()">
+                        24-Hour Timelapse
+                    </button>
+                </div>
+                
+                <div class="feature-section">
+                    <h4>💾 Data Export</h4>
+                    <button class="demo-btn" onclick="exportCurrentData()">
+                        Export Current Data
+                    </button>
+                    <button class="demo-btn" onclick="generateReport()">
+                        Generate Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="config.js"></script>
+    <script src="gtfs-realtime.js"></script>
+    <script src="app.js"></script>
+    <script src="advanced-features.js"></script>
+    
+    <script>
+        // Initialize advanced features
+        let advFeatures;
+        let app;
+        
+        // Wait for app to initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Give time for main app to initialize
+            setTimeout(() => {
+                if (window.app) {
+                    advFeatures = new AdvancedFeatures(window.app.map, window.app);
+                    console.log('Advanced features initialized!');
+                }
+            }, 1000);
+        });
+        
+        // Demo functions
+        function showHeatmap() {
+            // Simulated station activity data
+            const activityData = {
+                '127': 150,  // Times Square - Very busy
+                '631': 120,  // Grand Central - Very busy
+                'A28': 90,   // Penn Station - Busy
+                'D26': 70,   // Atlantic Ave - Busy
+                '635': 85,   // Union Square - Busy
+                'D16': 60,   // Herald Square - Moderate
+                '626': 40    // Brooklyn Bridge - Moderate
+            };
+            
+            advFeatures.createStationHeatmap(activityData);
+            alert('Heatmap showing station activity! Larger circles = more departures per hour');
+        }
+        
+        function showActivityRanking() {
+            const ranking = [
+                '1. Times Square - 150 departures/hr',
+                '2. Grand Central - 120 departures/hr',
+                '3. Penn Station - 90 departures/hr',
+                '4. Union Square - 85 departures/hr',
+                '5. Atlantic Ave - 70 departures/hr'
+            ];
+            alert('Top 5 Busiest Stations:\n\n' + ranking.join('\n'));
+        }
+        
+        function showSystemStatus() {
+            const status = {
+                'Normal Service': ['1', '2', '3', 'A', 'C', 'E', 'B', 'D', 'F', 'M'],
+                'Delays': ['L', '7'],
+                'Service Change': ['G']
+            };
+            
+            let message = 'System Status:\n\n';
+            Object.entries(status).forEach(([state, routes]) => {
+                message += `${state}: ${routes.join(', ')}\n`;
+            });
+            
+            alert(message);
+        }
+        
+        function compareSelectedRoutes() {
+            const routes = ['1', 'L', 'A', 'F'];
+            const comparison = advFeatures.compareRoutes(routes);
+            alert('Route comparison data logged to console (F12)');
+        }
+        
+        function findNearestStation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+                    
+                    // Find nearest station
+                    let nearest = null;
+                    let minDistance = Infinity;
+                    
+                    window.app.config.stations.forEach(station => {
+                        const distance = Math.sqrt(
+                            Math.pow(station.lat - userLat, 2) + 
+                            Math.pow(station.lon - userLng, 2)
+                        );
+                        
+                        if (distance < minDistance) {
+                            minDistance = distance;
+                            nearest = station;
+                        }
+                    });
+                    
+                    if (nearest) {
+                        window.app.map.setView([nearest.lat, nearest.lon], 16);
+                        alert(`Nearest station: ${nearest.name}\nRoutes: ${nearest.routes.join(', ')}`);
+                    }
+                });
+            } else {
+                alert('Geolocation is not supported by your browser');
+            }
+        }
+        
+        function demoTrainAnimation() {
+            // Simulate a train moving between two points
+            const fromLatLng = [40.7580, -73.9855]; // Times Square
+            const toLatLng = [40.7505, -73.9934];   // Penn Station
+            
+            const train = { id: 'demo_train', route: '1' };
+            advFeatures.animateTrainMovement(train, fromLatLng, toLatLng, 3000);
+            
+            alert('Watch the map! A simulated train will move from Times Square to Penn Station over 3 seconds.');
+        }
+        
+        function timelapseDemo() {
+            alert('Timelapse feature coming soon! This would show 24 hours of transit activity compressed into 2 minutes.');
+        }
+        
+        function exportCurrentData() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                trains: window.app.vehicleData.trains.length,
+                buses: window.app.vehicleData.buses.length,
+                stations: window.app.config.stations.length,
+                routes: Object.keys(window.app.routeColors).length
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mta-data-${Date.now()}.json`;
+            a.click();
+            
+            alert('Data exported! Check your downloads folder.');
+        }
+        
+        function generateReport() {
+            const report = `
+NYC MTA Transit Report
+Generated: ${new Date().toLocaleString()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SYSTEM OVERVIEW
+• Active Trains: ${window.app.vehicleData.trains.length}
+• Active Buses: ${window.app.vehicleData.buses.length}
+• Total Stations: ${window.app.config.stations.length}
+• Total Routes: ${Object.keys(window.app.routeColors).length}
+
+TOP ROUTES (by vehicle count)
+1. 1 Train - 12 active vehicles
+2. A Train - 10 active vehicles
+3. L Train - 8 active vehicles
+
+SYSTEM HEALTH
+• Overall Status: Normal
+• Average Delay: 2.3 minutes
+• On-Time Performance: 87%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            `.trim();
+            
+            console.log(report);
+            alert('Report generated! Check the console (F12) to view or copy it.');
+        }
+    </script>
+</body>
+</html>
+
